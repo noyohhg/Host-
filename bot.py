@@ -730,6 +730,15 @@ def get_user_folder(user_id, project_name=None):
     os.makedirs(user_folder, exist_ok=True)
     return user_folder
 
+def _limit_setting(key, default):
+    try:
+        row = _db('SELECT value FROM settings WHERE key = ?', (key,), 'one')
+        if row and row[0] is not None:
+            return max(0, int(float(row[0])))
+    except Exception:
+        pass
+    return default
+
 def get_user_file_limit(user_id):
     if user_id == OWNER_ID: return OWNER_LIMIT
     if user_id in admin_ids: return ADMIN_LIMIT
@@ -737,8 +746,8 @@ def get_user_file_limit(user_id):
     _plan = get_active_plan(user_id)
     if _plan: return _plan['max_projects']
     if user_id in user_subscriptions and user_subscriptions[user_id]['expiry'] > datetime.now():
-        return SUBSCRIBED_USER_LIMIT
-    return FREE_USER_LIMIT
+        return _limit_setting('premium_user_limit', SUBSCRIBED_USER_LIMIT)
+    return _limit_setting('free_user_limit', FREE_USER_LIMIT)
 
 def get_user_file_count(user_id):
     """Hosted projects + uploads waiting for approval (unique project names), so a member
@@ -4045,8 +4054,28 @@ def create_admin_panel():
     m.row(B('⚡ Auto Hosting: ' + ('ON ✅' if auto_host_enabled else 'OFF ❌'), callback_data='toggle_autohost', style='success' if auto_host_enabled else 'danger'))
     m.row(B('🎁 Refer System', callback_data='ref_admin', style='success'),
           B('🎨 Emoji Settings', callback_data='emo_admin', style='primary'))
+    m.row(B('📁 Hosting Limit', callback_data='limit_admin', style='success'))
     m.row(B('🔙 Back to Main Menu', callback_data='back_to_main', style='danger'))
     return m
+
+
+def show_limit_admin(chat_id, message_id=None):
+    B = make_colored_button
+    free_n = _limit_setting('free_user_limit', FREE_USER_LIMIT)
+    prem_n = _limit_setting('premium_user_limit', SUBSCRIBED_USER_LIMIT)
+    m = types.InlineKeyboardMarkup(row_width=2)
+    m.row(B('➖ Free', callback_data='limit_free_dec', style='danger'),
+          B('➕ Free', callback_data='limit_free_inc', style='success'))
+    m.row(B('➖ Premium', callback_data='limit_prem_dec', style='danger'),
+          B('➕ Premium', callback_data='limit_prem_inc', style='success'))
+    m.row(B('🔙 Back to Admin Panel', callback_data='admin_panel', style='danger'))
+    _show(chat_id,
+          "📁 *Hosting Limit*\n━━━━━━━━━━━━━━━\n"
+          f"🆓 Free user: *{free_n}* টা bot\n"
+          f"💎 Premium user: *{prem_n}* টা bot\n"
+          "👑 Owner/Admin: Unlimited\n━━━━━━━━━━━━━━━\n"
+          "➖ / ➕ চেপে limit কমান বা বাড়ান। 0 দিলে ওই user-রা hosting করতে পারবে না।",
+          m, message_id)
 
 
 # ============================================================
@@ -4101,7 +4130,8 @@ def cmd_support(message):
 # --- Callback router for everything above ---
 # ============================================================
 _ADMIN_EXACT = {'admins_menu', 'plan_control', 'deposit_control', 'ap_add', 'ap_list', 'pm_add', 'pm_list',
-                'dep_pending', 'bal_add'}
+                'dep_pending', 'bal_add', 'limit_admin', 'limit_free_inc', 'limit_free_dec',
+                'limit_prem_inc', 'limit_prem_dec'}
 _ADMIN_PREFIX = ('ap_view_', 'ap_toggle_', 'ap_del_', 'ap_delok_', 'pm_view_', 'pm_toggle_', 'pm_del_',
                  'pm_delok_', 'dep_ok_', 'dep_no_')
 _MEMBER_EXACT = {'plans', 'deposit', 'dep_hist', 'support'}
@@ -4193,6 +4223,16 @@ def _handle_new_callbacks(call, data):
             reject_deposit_callback(call, _tail_int(data))
         elif data == 'bal_add':
             bal_add_start(call)
+        elif data == 'limit_admin':
+            _answer(call); show_limit_admin(chat_id, mid)
+        elif data in ('limit_free_inc', 'limit_free_dec', 'limit_prem_inc', 'limit_prem_dec'):
+            _key = 'free_user_limit' if 'free' in data else 'premium_user_limit'
+            _def = FREE_USER_LIMIT if 'free' in data else SUBSCRIBED_USER_LIMIT
+            _cur = _limit_setting(_key, _def)
+            _new = max(0, _cur + (1 if data.endswith('_inc') else -1))
+            _db('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', (_key, str(_new)), write=True)
+            _answer(call, f"✅ Limit: {_new}")
+            show_limit_admin(chat_id, mid)
         return True
 
     return False
