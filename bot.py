@@ -107,7 +107,7 @@ def keep_alive():
 # --- End Flask Keep Alive ---
 
 # --- Configuration ---
-TOKEN = os.environ.get('BOT_TOKEN', '')
+TOKEN = ''.join(os.environ.get('BOT_TOKEN', '').split())  # strip accidental spaces/newlines
 OWNER_ID = int(os.environ.get('OWNER_ID', '5742494294'))
 ADMIN_ID = int(os.environ.get('ADMIN_ID', '5742494294'))
 YOUR_USERNAME = os.environ.get('YOUR_USERNAME', '@Teadernoyon')
