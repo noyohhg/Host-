@@ -1,0 +1,5 @@
+pyTelegramBotAPI>=4.14
+Flask>=3.0
+psutil>=5.9
+requests>=2.31
+firebase-admin>=6.5

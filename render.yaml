@@ -1,0 +1,24 @@
+services:
+  - type: worker
+    name: astroneth-hosting-bot
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: YOUR_USERNAME
+        sync: false
+      - key: UPDATES_CHANNEL
+        sync: false
+      - key: FIREBASE_KEY_JSON
+        sync: false
+    disk:
+      name: hosting-data
+      mountPath: /opt/render/project/src/inf
+      sizeGB: 5
