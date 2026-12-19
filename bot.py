@@ -746,7 +746,7 @@ def get_user_file_limit(user_id):
     _plan = get_active_plan(user_id)
     if _plan: return _plan['max_projects']
     if user_id in user_subscriptions and user_subscriptions[user_id]['expiry'] > datetime.now():
-        return _limit_setting('premium_user_limit', SUBSCRIBED_USER_LIMIT)
+        return SUBSCRIBED_USER_LIMIT
     return _limit_setting('free_user_limit', FREE_USER_LIMIT)
 
 def get_user_file_count(user_id):
@@ -4062,19 +4062,22 @@ def create_admin_panel():
 def show_limit_admin(chat_id, message_id=None):
     B = make_colored_button
     free_n = _limit_setting('free_user_limit', FREE_USER_LIMIT)
-    prem_n = _limit_setting('premium_user_limit', SUBSCRIBED_USER_LIMIT)
     m = types.InlineKeyboardMarkup(row_width=2)
     m.row(B('➖ Free', callback_data='limit_free_dec', style='danger'),
           B('➕ Free', callback_data='limit_free_inc', style='success'))
-    m.row(B('➖ Premium', callback_data='limit_prem_dec', style='danger'),
-          B('➕ Premium', callback_data='limit_prem_inc', style='success'))
     m.row(B('🔙 Back to Admin Panel', callback_data='admin_panel', style='danger'))
     _show(chat_id,
-          "📁 *Hosting Limit*\n━━━━━━━━━━━━━━━\n"
-          f"🆓 Free user: *{free_n}* টা bot\n"
-          f"💎 Premium user: *{prem_n}* টা bot\n"
-          "👑 Owner/Admin: Unlimited\n━━━━━━━━━━━━━━━\n"
-          "➖ / ➕ চেপে limit কমান বা বাড়ান। 0 দিলে ওই user-রা hosting করতে পারবে না।",
+          "📁 *Hosting Limit*
+━━━━━━━━━━━━━━━
+"
+          f"🆓 Free user: *{free_n}* টা bot
+"
+          "💎 Premium user: যে package/plan কিনবে, ওই plan-এর limit অনুযায়ী
+"
+          "👑 Owner/Admin: Unlimited
+━━━━━━━━━━━━━━━
+"
+          "➖ / ➕ চেপে Free limit কমান বা বাড়ান। 0 দিলে free user-রা hosting করতে পারবে না।",
           m, message_id)
 
 
@@ -4130,8 +4133,7 @@ def cmd_support(message):
 # --- Callback router for everything above ---
 # ============================================================
 _ADMIN_EXACT = {'admins_menu', 'plan_control', 'deposit_control', 'ap_add', 'ap_list', 'pm_add', 'pm_list',
-                'dep_pending', 'bal_add', 'limit_admin', 'limit_free_inc', 'limit_free_dec',
-                'limit_prem_inc', 'limit_prem_dec'}
+                'dep_pending', 'bal_add', 'limit_admin', 'limit_free_inc', 'limit_free_dec'}
 _ADMIN_PREFIX = ('ap_view_', 'ap_toggle_', 'ap_del_', 'ap_delok_', 'pm_view_', 'pm_toggle_', 'pm_del_',
                  'pm_delok_', 'dep_ok_', 'dep_no_')
 _MEMBER_EXACT = {'plans', 'deposit', 'dep_hist', 'support'}
@@ -4225,13 +4227,11 @@ def _handle_new_callbacks(call, data):
             bal_add_start(call)
         elif data == 'limit_admin':
             _answer(call); show_limit_admin(chat_id, mid)
-        elif data in ('limit_free_inc', 'limit_free_dec', 'limit_prem_inc', 'limit_prem_dec'):
-            _key = 'free_user_limit' if 'free' in data else 'premium_user_limit'
-            _def = FREE_USER_LIMIT if 'free' in data else SUBSCRIBED_USER_LIMIT
-            _cur = _limit_setting(_key, _def)
+        elif data in ('limit_free_inc', 'limit_free_dec'):
+            _cur = _limit_setting('free_user_limit', FREE_USER_LIMIT)
             _new = max(0, _cur + (1 if data.endswith('_inc') else -1))
-            _db('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', (_key, str(_new)), write=True)
-            _answer(call, f"✅ Limit: {_new}")
+            _db('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', ('free_user_limit', str(_new)), write=True)
+            _answer(call, f"✅ Free Limit: {_new}")
             show_limit_admin(chat_id, mid)
         return True
 
