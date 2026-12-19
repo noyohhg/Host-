@@ -121,7 +121,7 @@ DATABASE_PATH = os.path.join(IROTECH_DIR, 'bot_data.db')
 PENDING_ZIPS_DIR = os.path.join(IROTECH_DIR, 'pending_zips')  # persisted zip files awaiting approval
 
 # File upload limits
-FREE_USER_LIMIT = 2
+FREE_USER_LIMIT = 1
 SUBSCRIBED_USER_LIMIT = 15
 ADMIN_LIMIT = float('inf')  # admins: unlimited
 OWNER_LIMIT = float('inf')
