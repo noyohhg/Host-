@@ -4067,16 +4067,10 @@ def show_limit_admin(chat_id, message_id=None):
           B('➕ Free', callback_data='limit_free_inc', style='success'))
     m.row(B('🔙 Back to Admin Panel', callback_data='admin_panel', style='danger'))
     _show(chat_id,
-          "📁 *Hosting Limit*
-━━━━━━━━━━━━━━━
-"
-          f"🆓 Free user: *{free_n}* টা bot
-"
-          "💎 Premium user: যে package/plan কিনবে, ওই plan-এর limit অনুযায়ী
-"
-          "👑 Owner/Admin: Unlimited
-━━━━━━━━━━━━━━━
-"
+          "📁 *Hosting Limit*\n━━━━━━━━━━━━━━━\n"
+          f"🆓 Free user: *{free_n}* টা bot\n"
+          "💎 Premium user: যে package/plan কিনবে, ওই plan-এর limit অনুযায়ী\n"
+          "👑 Owner/Admin: Unlimited\n━━━━━━━━━━━━━━━\n"
           "➖ / ➕ চেপে Free limit কমান বা বাড়ান। 0 দিলে free user-রা hosting করতে পারবে না।",
           m, message_id)
 
