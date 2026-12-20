@@ -4,11 +4,11 @@ const NS='http://www.w3.org/2000/svg';const root=document.documentElement;
 function T(x,y,s,size,fill){const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-family','Arial');t.setAttribute('font-size',size);t.setAttribute('font-weight','700');t.setAttribute('fill',fill||'#fff');t.textContent=s;root.appendChild(t);}
 const rows=[['Name:',g('name')],['UID:',g('uid')],['Level:',g('level')+' | EXP: '+g('exp')],['Region:',g('region')],['Likes:',g('likes')],['Badges:',g('badges')],['Avatar ID:',g('avatar')],['Created:',g('created')],['Last Login:',g('login')],['Version:',g('version')]];
 rows.forEach((r,i)=>{T(745,270+i*43,r[0],33,'#e2e8f0');T(1015,270+i*43,r[1],33);});
-T(745,807,'BR Rank:',32,'#e2e8f0');T(745,855,g('br')+' | Max: '+g('brmax'),34,'#facc15');T(745,905,'BR Points: '+g('brpts'),30);
-T(1175,807,'CS Rank:',32,'#e2e8f0');T(1175,855,g('cs')+' | Max: '+g('csmax'),34,'#fb923c');T(1175,905,'CS Points: '+g('cspts'),30);
+T(745,832,'BR Rank:',32,'#e2e8f0');T(745,880,g('br')+' | Max: '+g('brmax'),34,'#facc15');T(745,925,'BR Points: '+g('brpts'),30);
+T(1175,832,'CS Rank:',32,'#e2e8f0');T(1175,880,g('cs')+' | Max: '+g('csmax'),34,'#fb923c');T(1175,925,'CS Points: '+g('cspts'),30);
 T(880,965,'Season: '+g('season'),30,'#facc15');
-T(745,1117,'Guild: '+g('guild'),31);T(745,1164,'Level: '+g('glevel'),31);T(745,1211,'Members: '+g('members'),31);
-T(1145,1117,'Guild ID: '+g('gid'),31);T(1145,1164,'Leader: '+g('leader'),31);T(1145,1211,'Leader UID: '+g('leaderuid'),31);
-T(745,1387,'Name: '+g('pet'),31);T(745,1434,'Level: '+g('petlevel'),31);T(745,1481,'EXP: '+g('petexp'),31);
-T(1145,1387,'Signature: '+g('sig','-'),29);T(1145,1434,'Account Age: '+g('age')+' days',29);T(1145,1481,'Honor: '+g('honor'),29);T(1145,1528,'Language: '+g('lang')+' | Mode: '+g('mode'),27);
+T(745,1152,'Guild: '+g('guild'),31);T(745,1195,'Level: '+g('glevel'),31);T(745,1238,'Members: '+g('members'),31);
+T(1145,1152,'Guild ID: '+g('gid'),31);T(1145,1195,'Leader: '+g('leader'),31);T(1145,1238,'Leader UID: '+g('leaderuid'),31);
+T(745,1422,'Name: '+g('pet'),31);T(745,1465,'Level: '+g('petlevel'),31);T(745,1508,'EXP: '+g('petexp'),31);
+T(1145,1422,'Signature: '+g('sig','-'),29);T(1145,1465,'Account Age: '+g('age')+' days',29);T(1145,1508,'Honor: '+g('honor'),29);T(1145,1550,'Language: '+g('lang')+' | Mode: '+g('mode'),27);
 ]]></script></svg>
